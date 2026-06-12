@@ -1,0 +1,114 @@
+@startuml
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam class {
+    BackgroundColor white
+    BorderColor black
+    ArrowColor black
+}
+
+package "server" {
+    class DatabaseManager {
+        - Logger logger
+        + getConnection() : Connection
+        + validateUser(String, String) : boolean
+        + registerUser(String, String) : boolean
+        + insertMovie(int, Movie, String) : boolean
+        + updateMovie(int, Movie, String) : boolean
+        + removeMovie(int, String) : boolean
+        + clearUserMovies(String) : List<Integer>
+    }
+
+    class CollectionHandler {
+        - NavigableMap<Integer, Movie> treeMap
+        - List<String> history
+        - Date lastInitTime
+        + getCollection() : NavigableMap
+        + load()
+        + save() : boolean
+        + addToHistory(String)
+        + getHistory() : List<String>
+        + getLastInitTime() : Date
+    }
+
+    class ServerMain {
+        + main(String[])
+    }
+}
+
+package "server.network" {
+    class TCPServ {
+        - int port
+        - Selector selector
+        - Map<String, Command> commands
+        - CollectionHandler collectionHandler
+        - ExecutorService readPool
+        - ForkJoinPool processPool
+        - ForkJoinPool sendPool
+        + TCPServ(int, Map, CollectionHandler)
+        + start()
+        - processRequest(SelectionKey)
+        - readBytes(SocketChannel) : byte[]
+        - executeCommand(Request) : Response
+        - sendResponse(SocketChannel, Response)
+    }
+}
+
+package "server.commands" {
+    interface Command {
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+    }
+
+    class HelpCommand
+    class InfoCommand
+    class ShowCommand
+    class InsertCommand
+    class UpdateCommand
+    class RemoveKeyCommand
+    class ClearCommand
+    class ReplaceIfGreaterCommand
+    class ReplaceIfLoweCommand
+    class AverageOfBudgetCommand
+    class GroupCountingByOperatorCommand
+    class FilterByOscarsCountCommand
+    class HistoryCommand
+    class SaveCommand
+    class ExecuteCommand
+    class ExitCommand
+
+    Command <|.. HelpCommand
+    Command <|.. InfoCommand
+    Command <|.. ShowCommand
+    Command <|.. InsertCommand
+    Command <|.. UpdateCommand
+    Command <|.. RemoveKeyCommand
+    Command <|.. ClearCommand
+    Command <|.. ReplaceIfGreaterCommand
+    Command <|.. ReplaceIfLoweCommand
+    Command <|.. AverageOfBudgetCommand
+    Command <|.. GroupCountingByOperatorCommand
+    Command <|.. FilterByOscarsCountCommand
+    Command <|.. HistoryCommand
+    Command <|.. SaveCommand
+    Command <|.. ExecuteCommand
+    Command <|.. ExitCommand
+}
+
+ServerMain ..> CollectionHandler : creates
+ServerMain ..> TCPServ : starts
+ServerMain ..> DatabaseManager : checks connection
+TCPServ --> Command : uses
+TCPServ --> CollectionHandler : manages
+TCPServ --> DatabaseManager : calls
+CollectionHandler --> DatabaseManager : uses for load
+InsertCommand --> DatabaseManager
+UpdateCommand --> DatabaseManager
+RemoveKeyCommand --> DatabaseManager
+ClearCommand --> DatabaseManager
+
+TCPServ ..> Request : receives
+TCPServ ..> Response : sends
+CollectionHandler ..> Movie : stores
+@enduml

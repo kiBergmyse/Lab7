@@ -1,0 +1,107 @@
+@startuml
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam class {
+    BackgroundColor white
+    BorderColor black
+    ArrowColor black
+}
+
+package "common.collection" {
+    class Movie {
+        - long id
+        - String name
+        - Coordinates coordinates
+        - LocalDateTime creationDate
+        - long oscarsCount
+        - float budget
+        - String tagline
+        - MovieGenre genre
+        - Person operator
+        - String ownerLogin
+        + Movie(...)
+        + isValid() : boolean
+        + getId() : long
+        + getName() : String
+        + getBudget() : float
+        + getOscarsCount() : long
+        + setOwnerLogin(String)
+        + getOwnerLogin() : String
+        + toString() : String
+        + compareTo(Movie) : int
+    }
+
+    class Coordinates {
+        - double x
+        - Float y
+        + Coordinates(double, Float)
+        + isValid() : boolean
+        + getX() : double
+        + getY() : Float
+        + toString() : String
+    }
+
+    class Person {
+        - String name
+        - LocalDate birthday
+        - Color eyeColor
+        - Color hairColor
+        - Country nationality
+        + Person(...)
+        + isValid() : boolean
+        + getName() : String
+        + toString() : String
+    }
+
+    enum MovieGenre {
+        MUSICAL
+        FANTASY
+        SCIENCE_FICTION
+    }
+
+    enum Color {
+        BLACK
+        BLUE
+        ORANGE
+        WHITE
+    }
+
+    enum Country {
+        FRANCE
+        INDIA
+        VATICAN
+        THAILAND
+        NORTH_KOREA
+    }
+
+    Movie *-- Coordinates
+    Movie *-- Person
+    Movie --> MovieGenre
+    Person --> Color
+    Person --> Country
+}
+
+package "common.interaction" {
+    class Request {
+        - String commandName
+        - String args
+        - Serializable object
+        - String login
+        - String password
+        + Request(...)
+        + getCommandName() : String
+        + getArgs() : String
+        + getObject() : Serializable
+        + getLogin() : String
+        + getPassword() : String
+    }
+
+    class Response {
+        - String message
+        - boolean success
+        + Response(String, boolean)
+        + getMessage() : String
+        + isSuccess() : boolean
+    }
+}
+@enduml

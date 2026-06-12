@@ -1,0 +1,70 @@
+@startuml
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam class {
+    BackgroundColor white
+    BorderColor black
+    ArrowColor black
+}
+
+package "client" {
+    class ClientMain {
+        + main(String[])
+        - authenticateUser(...) : boolean
+        - runCommandLoop(...)
+        - handleExecuteScript(...)
+    }
+
+    class TCPClient {
+        - String host
+        - int port
+        + TCPClient(String, int)
+        + sendRequest(Request) : Response
+    }
+
+    class Console {
+        - List<String> history
+        - MovieAsker movieAsker
+        - Set<String> activeScripts
+        - String login, password
+        + Console(MovieAsker)
+        + setCredentials(String, String)
+        + handle(String, TCPClient) : Request
+        + runScript(String, TCPClient)
+        + getHistory() : List<String>
+    }
+
+    class MovieAsker {
+        - Scanner scanner
+        + MovieAsker(Scanner)
+        + ask() : Movie
+        + askMovieName() : String
+        + askOpName() : String
+        + askTagline() : String
+        + askOscarsCount() : long
+        + askBudget() : float
+        + askCoordinates() : Coordinates
+        + askGenre() : MovieGenre
+        + askOperator() : Person
+        - askColor() : Color
+        - askCountry() : Country
+        - askBirthday() : LocalDate
+        + setScanner(Scanner)
+        + getScanner() : Scanner
+    }
+
+    class AbortException {
+        + AbortException(String)
+    }
+}
+
+ClientMain ..> TCPClient : uses
+ClientMain ..> Console : uses
+Console ..> MovieAsker : uses
+Console ..> TCPClient : uses
+TCPClient ..> Request : sends
+TCPClient ..> Response : receives
+MovieAsker ..> Movie : creates
+MovieAsker ..> Coordinates : uses
+MovieAsker ..> Person : uses
+@enduml
