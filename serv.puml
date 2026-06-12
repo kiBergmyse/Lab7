@@ -11,12 +11,20 @@ package "server" {
     class DatabaseManager {
         - Logger logger
         + getConnection() : Connection
+        + checkConnection()
         + validateUser(String, String) : boolean
         + registerUser(String, String) : boolean
         + insertMovie(int, Movie, String) : boolean
         + updateMovie(int, Movie, String) : boolean
         + removeMovie(int, String) : boolean
         + clearUserMovies(String) : List<Integer>
+        - hashPassword(String) : String
+        - insertOperator(Connection, Person) : long
+        - insertMovieRecord(Connection, int, Movie, long, String)
+        - getOperatorIdForMovie(Connection, int, String) : long
+        - updateOperatorRecord(Connection, Person, long)
+        - updateMovieRecord(Connection, Movie, int, String)
+        - deleteOperatorById(Connection, long)
     }
 
     class CollectionHandler {
@@ -26,9 +34,13 @@ package "server" {
         + getCollection() : NavigableMap
         + load()
         + save() : boolean
-        + addToHistory(String)
-        + getHistory() : List<String>
         + getLastInitTime() : Date
+        + getHistory() : List<String>
+        + addToHistory(String)
+        - extractOperatorFromResultSet(ResultSet) : Person
+        - extractCoordinatesFromResultSet(ResultSet) : Coordinates
+        - extractGenreFromResultSet(ResultSet) : MovieGenre
+        - extractMovieFromResultSet(ResultSet) : Movie
     }
 
     class ServerMain {
@@ -47,10 +59,23 @@ package "server.network" {
         - ForkJoinPool sendPool
         + TCPServ(int, Map, CollectionHandler)
         + start()
+        - initServer()
+        - mainLoop()
+        - processSelectedKeys()
+        - handleReadableKey(SelectionKey)
+        - acceptConnection(ServerSocketChannel)
         - processRequest(SelectionKey)
+        - readAndHandle(SelectionKey, SocketChannel)
+        - restoreReadInterest(SelectionKey, SocketChannel)
+        - processDataAndRespond(SelectionKey, SocketChannel, byte[])
+        - sendAndRestoreRead(SelectionKey, SocketChannel, Response)
         - readBytes(SocketChannel) : byte[]
+        - deserializeRequest(byte[]) : Request
         - executeCommand(Request) : Response
+        - handleRegistration(String, String) : Response
+        - handleLogin(String, String) : Response
         - sendResponse(SocketChannel, Response)
+        - closeChannel(SocketChannel)
     }
 }
 
@@ -61,22 +86,152 @@ package "server.commands" {
         + getDescription() : String
     }
 
-    class HelpCommand
-    class InfoCommand
-    class ShowCommand
-    class InsertCommand
-    class UpdateCommand
-    class RemoveKeyCommand
-    class ClearCommand
-    class ReplaceIfGreaterCommand
-    class ReplaceIfLoweCommand
-    class AverageOfBudgetCommand
-    class GroupCountingByOperatorCommand
-    class FilterByOscarsCountCommand
-    class HistoryCommand
-    class SaveCommand
-    class ExecuteCommand
-    class ExitCommand
+    class HelpCommand {
+        - Map<String, Command> commands
+        + HelpCommand(Map<String, Command>)
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+    }
+
+    class InfoCommand {
+        - CollectionHandler collectionHandler
+        + InfoCommand(CollectionHandler)
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+    }
+
+    class ShowCommand {
+        - CollectionHandler collectionHandler
+        + ShowCommand(CollectionHandler)
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+    }
+
+    class InsertCommand {
+        - CollectionHandler collectionHandler
+        + InsertCommand(CollectionHandler)
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+        - parseAndValidateId(String) : Integer
+        - isKeyExists(int) : boolean
+        - prepareMovie(Request, int) : Movie
+        - saveToDatabase(int, Movie, String) : boolean
+        - updateCollection(int, Movie)
+    }
+
+    class UpdateCommand {
+        - CollectionHandler collectionHandler
+        + UpdateCommand(CollectionHandler)
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+        - isOwner(Movie, String) : boolean
+    }
+
+    class RemoveKeyCommand {
+        - CollectionHandler collectionHandler
+        + RemoveKeyCommand(CollectionHandler)
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+        - isOwner(Movie, String) : boolean
+        - removeFromDatabase(int, String) : boolean
+        - removeFromCollection(int)
+    }
+
+    class ClearCommand {
+        - CollectionHandler collectionHandler
+        + ClearCommand(CollectionHandler)
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+    }
+
+    class ReplaceIfGreaterCommand {
+        - CollectionHandler collectionHandler
+        + ReplaceIfGreaterCommand(CollectionHandler)
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+        - parseId(String) : Integer
+        - findMovie(int) : Movie
+        - isOwner(Movie, String) : boolean
+        - isReplaceConditionMet(Movie, Movie) : boolean
+        - updateMovie(int, Movie, String) : boolean
+        - updateCollection(int, Movie)
+    }
+
+    class ReplaceIfLoweCommand {
+        - CollectionHandler collectionHandler
+        + ReplaceIfLoweCommand(CollectionHandler)
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+        - parseId(String) : Integer
+        - findMovie(int) : Movie
+        - isOwner(Movie, String) : boolean
+        - isReplaceConditionMet(Movie, Movie) : boolean
+        - updateMovie(int, Movie, String) : boolean
+        - updateCollection(int, Movie)
+    }
+
+    class AverageOfBudgetCommand {
+        - CollectionHandler collectionHandler
+        + AverageOfBudgetCommand(CollectionHandler)
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+    }
+
+    class GroupCountingByOperatorCommand {
+        - CollectionHandler collectionHandler
+        + GroupCountingByOperatorCommand(CollectionHandler)
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+    }
+
+    class FilterByOscarsCountCommand {
+        - CollectionHandler collectionHandler
+        + FilterByOscarsCountCommand(CollectionHandler)
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+    }
+
+    class HistoryCommand {
+        - CollectionHandler collectionHandler
+        + HistoryCommand(CollectionHandler)
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+    }
+
+    class SaveCommand {
+        - CollectionHandler collectionHandler
+        + SaveCommand(CollectionHandler)
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+    }
+
+    class ExecuteCommand {
+        + ExecuteCommand()
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+    }
+
+    class ExitCommand {
+        + ExitCommand()
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+    }
 
     Command <|.. HelpCommand
     Command <|.. InfoCommand
@@ -107,7 +262,6 @@ InsertCommand --> DatabaseManager
 UpdateCommand --> DatabaseManager
 RemoveKeyCommand --> DatabaseManager
 ClearCommand --> DatabaseManager
-
 TCPServ ..> Request : receives
 TCPServ ..> Response : sends
 CollectionHandler ..> Movie : stores

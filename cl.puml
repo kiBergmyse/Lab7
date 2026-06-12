@@ -7,64 +7,129 @@ skinparam class {
     ArrowColor black
 }
 
-package "client" {
-    class ClientMain {
-        + main(String[])
-        - authenticateUser(...) : boolean
-        - runCommandLoop(...)
-        - handleExecuteScript(...)
+package "common.collection" {
+    class Movie {
+        - long id
+        - String name
+        - Coordinates coordinates
+        - LocalDateTime creationDate
+        - long oscarsCount
+        - float budget
+        - String tagline
+        - MovieGenre genre
+        - Person operator
+        - String ownerLogin
+        + Movie(long, String, Coordinates, LocalDateTime, long, float, String, MovieGenre, Person)
+        + isValid() : boolean
+        + setId(long)
+        + setName(String)
+        + setCoordinates(Coordinates)
+        + setCreationDate(LocalDateTime)
+        + setOscarsCount(long)
+        + setBudget(float)
+        + setTagline(String)
+        + setGenre(MovieGenre)
+        + setOperator(Person)
+        + setOwnerLogin(String)
+        + getId() : long
+        + getName() : String
+        + getCoordinates() : Coordinates
+        + getCreationDate() : LocalDateTime
+        + getOscarsCount() : long
+        + getBudget() : float
+        + getTagline() : String
+        + getGenre() : MovieGenre
+        + getOperator() : Person
+        + getOwnerLogin() : String
+        + compareTo(Movie) : int
+        + toString() : String
     }
 
-    class TCPClient {
-        - String host
-        - int port
-        + TCPClient(String, int)
-        + sendRequest(Request) : Response
+    class Coordinates {
+        - double x
+        - Float y
+        + Coordinates(double, Float)
+        + isValid() : boolean
+        + setX(double)
+        + setY(Float)
+        + getX() : double
+        + getY() : Float
+        + toString() : String
     }
 
-    class Console {
-        - List<String> history
-        - MovieAsker movieAsker
-        - Set<String> activeScripts
-        - String login, password
-        + Console(MovieAsker)
-        + setCredentials(String, String)
-        + handle(String, TCPClient) : Request
-        + runScript(String, TCPClient)
-        + getHistory() : List<String>
+    class Person {
+        - String name
+        - LocalDate birthday
+        - Color eyeColor
+        - Color hairColor
+        - Country nationality
+        + Person(String, LocalDate, Color, Color, Country)
+        + isValid() : boolean
+        + setName(String)
+        + setBirthday(LocalDate)
+        + setEyeColor(Color)
+        + setHairColor(Color)
+        + setNationality(Country)
+        + getName() : String
+        + getBirthday() : LocalDate
+        + getEyeColor() : Color
+        + getHairColor() : Color
+        + getNationality() : Country
+        + toString() : String
     }
 
-    class MovieAsker {
-        - Scanner scanner
-        + MovieAsker(Scanner)
-        + ask() : Movie
-        + askMovieName() : String
-        + askOpName() : String
-        + askTagline() : String
-        + askOscarsCount() : long
-        + askBudget() : float
-        + askCoordinates() : Coordinates
-        + askGenre() : MovieGenre
-        + askOperator() : Person
-        - askColor() : Color
-        - askCountry() : Country
-        - askBirthday() : LocalDate
-        + setScanner(Scanner)
-        + getScanner() : Scanner
+    enum MovieGenre {
+        MUSICAL
+        FANTASY
+        SCIENCE_FICTION
     }
 
-    class AbortException {
-        + AbortException(String)
+    enum Color {
+        BLACK
+        BLUE
+        ORANGE
+        WHITE
     }
+
+    enum Country {
+        FRANCE
+        INDIA
+        VATICAN
+        THAILAND
+        NORTH_KOREA
+    }
+
+    Movie *-- Coordinates
+    Movie *-- Person
+    Movie --> MovieGenre
+    Person --> Color
+    Person --> Country
 }
 
-ClientMain ..> TCPClient : uses
-ClientMain ..> Console : uses
-Console ..> MovieAsker : uses
-Console ..> TCPClient : uses
-TCPClient ..> Request : sends
-TCPClient ..> Response : receives
-MovieAsker ..> Movie : creates
-MovieAsker ..> Coordinates : uses
-MovieAsker ..> Person : uses
+package "common.interaction" {
+    class Request {
+        - String commandName
+        - String args
+        - Serializable object
+        - String login
+        - String password
+        + Request(String, String, Serializable, String, String)
+        + Request(String, String, String, String)
+        + Request(String, String, String)
+        + getCommandName() : String
+        + getArgs() : String
+        + getObject() : Serializable
+        + getLogin() : String
+        + getPassword() : String
+        + toString() : String
+    }
+
+    class Response {
+        - String message
+        - boolean success
+        + Response(String, boolean)
+        + getMessage() : String
+        + isSuccess() : boolean
+    }
+}
 @enduml
