@@ -1,0 +1,67 @@
+insert 1
+Interstellar
+100
+200.5
+5
+165000000
+slogan
+SCIENCE_FICTION
+Nolan
+2000-10-10
+BLUE
+BLACK
+FRANCE
+
+insert 2
+Movie
+50
+-10.0
+4
+60000000
+cool slogan
+MUSICAL
+Frank
+2000-10-10
+BLUE
+BLACK
+INDIA
+
+insert 3
+film
+10
+55.5
+2
+175000000
+wow
+FANTASY
+autor
+2000-10-10
+
+BLACK
+BLACK
+THAILAND
+
+show
+info
+history
+
+average_of_budget
+print_unique_oscars_count
+filter_by_oscars_count 5
+group_counting_by_operator
+
+replace_if_greater 1
+Interstellar_Updated
+100
+200.5
+10
+200000000
+Updated Tagline
+SCIENCE_FICTION
+Steve Irwin
+2000-10-10
+BLUE
+BLUE
+FRANCE
+show
+save

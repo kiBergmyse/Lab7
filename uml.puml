@@ -1,0 +1,403 @@
+@startuml
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam class {
+    BackgroundColor white
+    BorderColor black
+    ArrowColor black
+}
+
+package "server" {
+    class DatabaseManager {
+        - Logger logger
+        - String URL
+        + getConnection() : Connection
+        - hashPassword(String) : String
+        + validateUser(String, String) : boolean
+        + registerUser(String, String) : boolean
+        + insertMovie(int, Movie, String) : boolean
+        + updateMovie(int, Movie, String) : boolean
+        + removeMovie(int, String) : boolean
+        + clearUserMovies(String) : List<Integer>
+    }
+
+    class CollectionHandler {
+        - NavigableMap<Integer, Movie> treeMap
+        - List<String> history
+        - Date lastInitTime
+        + getCollection() : NavigableMap
+        + load()
+        + save() : boolean
+        + getLastInitTime() : Date
+        + getHistory() : List<String>
+        + addToHistory(String)
+    }
+
+    class ServerMain {
+        + main(String[])
+    }
+}
+
+package "server.commands" {
+    interface Command {
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+    }
+
+    class HelpCommand {
+        - Map<String, Command> commands
+        + HelpCommand(Map<String, Command>)
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+    }
+
+    class InfoCommand {
+        - CollectionHandler collectionHandler
+        + InfoCommand(CollectionHandler)
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+    }
+
+    class ShowCommand {
+        - CollectionHandler collectionHandler
+        + ShowCommand(CollectionHandler)
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+    }
+
+    class InsertCommand {
+        - CollectionHandler collectionHandler
+        + InsertCommand(CollectionHandler)
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+    }
+
+    class UpdateCommand {
+        - CollectionHandler collectionHandler
+        + UpdateCommand(CollectionHandler)
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+    }
+
+    class RemoveKeyCommand {
+        - CollectionHandler collectionHandler
+        + RemoveKeyCommand(CollectionHandler)
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+    }
+
+    class ClearCommand {
+        - CollectionHandler collectionHandler
+        + ClearCommand(CollectionHandler)
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+    }
+
+    class ReplaceIfGreaterCommand {
+        - CollectionHandler collectionHandler
+        + ReplaceIfGreaterCommand(CollectionHandler)
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+    }
+
+    class ReplaceIfLoweCommand {
+        - CollectionHandler collectionHandler
+        + ReplaceIfLoweCommand(CollectionHandler)
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+    }
+
+    class AverageOfBudgetCommand {
+        - CollectionHandler collectionHandler
+        + AverageOfBudgetCommand(CollectionHandler)
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+    }
+
+    class GroupCountingByOperatorCommand {
+        - CollectionHandler collectionHandler
+        + GroupCountingByOperatorCommand(CollectionHandler)
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+    }
+
+    class FilterByOscarsCountCommand {
+        - CollectionHandler collectionHandler
+        + FilterByOscarsCountCommand(CollectionHandler)
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+    }
+
+    class HistoryCommand {
+        - CollectionHandler collectionHandler
+        + HistoryCommand(CollectionHandler)
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+    }
+
+    class SaveCommand {
+        - CollectionHandler collectionHandler
+        + SaveCommand(CollectionHandler)
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+    }
+
+    class ExecuteCommand {
+        + ExecuteCommand()
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+    }
+
+    class ExitCommand {
+        + ExitCommand()
+        + execute(Request) : Response
+        + getName() : String
+        + getDescription() : String
+    }
+
+    Command <|.. HelpCommand
+    Command <|.. InfoCommand
+    Command <|.. ShowCommand
+    Command <|.. InsertCommand
+    Command <|.. UpdateCommand
+    Command <|.. RemoveKeyCommand
+    Command <|.. ClearCommand
+    Command <|.. ReplaceIfGreaterCommand
+    Command <|.. ReplaceIfLoweCommand
+    Command <|.. AverageOfBudgetCommand
+    Command <|.. GroupCountingByOperatorCommand
+    Command <|.. FilterByOscarsCountCommand
+    Command <|.. HistoryCommand
+    Command <|.. SaveCommand
+    Command <|.. ExecuteCommand
+    Command <|.. ExitCommand
+}
+
+package "server.network" {
+    class TCPServ {
+        - int port
+        - Selector selector
+        - Map<String, Command> commands
+        - CollectionHandler collectionHandler
+        - ExecutorService readPool
+        - ForkJoinPool processPool
+        - ForkJoinPool sendPool
+        + TCPServ(int, Map<String, Command>, CollectionHandler)
+        + start()
+        - initServer()
+        - processSelectedKeys()
+        - acceptConnection(ServerSocketChannel)
+        - processRequest(SelectionKey)
+        - readBytes(SocketChannel) : byte[]
+        - deserializeRequest(byte[]) : Request
+        - executeCommand(Request) : Response
+        - sendResponse(SocketChannel, Response)
+        - closeChannel(SocketChannel)
+    }
+}
+
+package "common.collection" {
+    class Movie {
+        - long id
+        - String name
+        - Coordinates coordinates
+        - LocalDateTime creationDate
+        - long oscarsCount
+        - float budget
+        - String tagline
+        - MovieGenre genre
+        - Person operator
+        - String ownerLogin
+        + Movie(long, String, Coordinates, LocalDateTime, long, float, String, MovieGenre, Person)
+        + isValid() : boolean
+        + setId(long)
+        + setName(String)
+        + setCoordinates(Coordinates)
+        + setCreationDate(LocalDateTime)
+        + setOscarsCount(long)
+        + setBudget(float)
+        + setTagline(String)
+        + setGenre(MovieGenre)
+        + setOperator(Person)
+        + setOwnerLogin(String)
+        + getId() : long
+        + getName() : String
+        + getCoordinates() : Coordinates
+        + getCreationDate() : LocalDateTime
+        + getOscarsCount() : long
+        + getBudget() : float
+        + getTagline() : String
+        + getGenre() : MovieGenre
+        + getOperator() : Person
+        + getOwnerLogin() : String
+        + compareTo(Movie) : int
+        + toString() : String
+    }
+
+    class Coordinates {
+        - double x
+        - Float y
+        + Coordinates(double, Float)
+        + isValid() : boolean
+        + setX(double)
+        + setY(Float)
+        + getX() : double
+        + getY() : Float
+        + toString() : String
+    }
+
+    class Person {
+        - String name
+        - LocalDate birthday
+        - Color eyeColor
+        - Color hairColor
+        - Country nationality
+        + Person(String, LocalDate, Color, Color, Country)
+        + isValid() : boolean
+        + setName(String)
+        + setBirthday(LocalDate)
+        + setEyeColor(Color)
+        + setHairColor(Color)
+        + setNationality(Country)
+        + getName() : String
+        + getBirthday() : LocalDate
+        + getEyeColor() : Color
+        + getHairColor() : Color
+        + getNationality() : Country
+        + toString() : String
+    }
+
+    enum MovieGenre {
+        MUSICAL
+        FANTASY
+        SCIENCE_FICTION
+    }
+
+    enum Color {
+        BLACK
+        BLUE
+        ORANGE
+        WHITE
+    }
+
+    enum Country {
+        FRANCE
+        INDIA
+        VATICAN
+        THAILAND
+        NORTH_KOREA
+    }
+
+    Movie *-- Coordinates
+    Movie *-- Person
+    Movie --> MovieGenre
+    Person --> Color
+    Person --> Country
+}
+
+package "common.interaction" {
+    class Request {
+        - String commandName
+        - String args
+        - Serializable object
+        - String login
+        - String password
+        + Request(String, String, Serializable, String, String)
+        + Request(String, String, String, String)
+        + Request(String, String, String)
+        + getCommandName() : String
+        + getArgs() : String
+        + getObject() : Serializable
+        + getLogin() : String
+        + getPassword() : String
+        + toString() : String
+    }
+    class Response {
+        - String message
+        - boolean success
+        + Response(String, boolean)
+        + getMessage() : String
+        + isSuccess() : boolean
+    }
+}
+
+package "client" {
+    class ClientMain {
+        + main(String[])
+    }
+
+    class TCPClient {
+        - String host
+        - int port
+        + TCPClient(String, int)
+        + sendRequest(Request) : Response
+    }
+
+    class Console {
+        - List<String> history
+        - MovieAsker movieAsker
+        - Set<String> activeScripts
+        - String login, password
+        + Console(MovieAsker)
+        + setCredentials(String, String)
+        + handle(String, TCPClient) : Request
+        + runScript(String, TCPClient)
+        + getHistory() : List<String>
+    }
+
+    class MovieAsker {
+        - Scanner scanner
+        + MovieAsker(Scanner)
+        + setScanner(Scanner)
+        + getScanner() : Scanner
+        + ask() : Movie
+        + askMovieName() : String
+        + askOpName() : String
+        + askTagline() : String
+        + askOscarsCount() : long
+        + askBudget() : float
+        + askCoordinates() : Coordinates
+        + askGenre() : MovieGenre
+        + askOperator() : Person
+        - askColor() : Color
+        - askCountry() : Country
+        - askBirthday() : LocalDate
+    }
+
+    class AbortException {
+        + AbortException(String)
+    }
+}
+
+' Связи между пакетами
+TCPServ --> Command : uses
+TCPServ --> CollectionHandler
+TCPServ --> DatabaseManager : uses
+CollectionHandler --> DatabaseManager : uses
+InsertCommand --> DatabaseManager
+UpdateCommand --> DatabaseManager
+RemoveKeyCommand --> DatabaseManager
+ClearCommand --> DatabaseManager
+Console --> MovieAsker
+Console --> TCPClient
+TCPClient --> Request
+TCPClient --> Response
+ClientMain --> Console
+ClientMain --> TCPClient
+@enduml
